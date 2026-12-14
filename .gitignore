@@ -37,3 +37,10 @@ local.properties
 # Temporary files
 *.pyc
 
+
+# Windows (.NET) port
+windows/**/bin/
+windows/**/obj/
+windows/**/*.user
+windows/.vs/
+dist/
