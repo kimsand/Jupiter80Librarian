@@ -361,8 +361,14 @@ public sealed class SvdFile
 
         if (partType.MainType == SvdPartMainType.Acoustic)
         {
-            var map = partType.SubType == SvdPartSubType.AcousticPiano ? Mapping.PartMapAcousticPianos : Mapping.PartMapAcoustic;
-            map.TryGetValue(partKey, out name);
+            // 0xDA (Acoustic3) is the high-bit twin of the piano type 0x5A, as 0xD9/0x59 and 0xDD/0x5D are pairs.
+            // Factory files use it with piano keys ("67 n"), so try the piano table first. The macOS
+            // original only looked in the general table and left these names blank.
+            bool isPiano = partType.SubType is SvdPartSubType.AcousticPiano or SvdPartSubType.Acoustic3;
+            if (!(isPiano && Mapping.PartMapAcousticPianos.TryGetValue(partKey, out name)) && partType.SubType != SvdPartSubType.AcousticPiano)
+            {
+                Mapping.PartMapAcoustic.TryGetValue(partKey, out name);
+            }
         }
         else if (partType.MainType == SvdPartMainType.DrumSet)
         {

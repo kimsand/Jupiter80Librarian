@@ -35,6 +35,7 @@ internal sealed class ListPanel : UserControl
     private int _sortColumn = 0;
     private bool _sortAscending = true;
     private bool _suppressSelectionEvents;
+    private bool _buildingColumns;
 
     /// <summary>Raised when the user double-clicks a sound in a dependency pane.</summary>
     public event Action<SvdType>? NavigateRequested;
@@ -53,6 +54,7 @@ internal sealed class ListPanel : UserControl
         _grid.ColumnWidthChanged += (_, _) => LayoutFilterBoxes();
         _grid.Scroll += (_, _) => LayoutFilterBoxes();
         _grid.SizeChanged += (_, _) => LayoutFilterBoxes();
+        _grid.VisibleChanged += (_, _) => LayoutFilterBoxes();
 
         _goToBox.KeyDown += GoToBox_KeyDown;
         _filterBar.Controls.Add(_goToBox);
@@ -169,6 +171,24 @@ internal sealed class ListPanel : UserControl
 
     private void BuildColumns()
     {
+        // Adding columns resizes the others (Fill mode), which fires layout events while
+        // the grid and the filter box list are out of step. Lay out once at the end instead.
+        _buildingColumns = true;
+        try
+        {
+            BuildColumnsCore();
+        }
+        finally
+        {
+            _buildingColumns = false;
+        }
+
+        UpdateSortGlyph();
+        LayoutFilterBoxes();
+    }
+
+    private void BuildColumnsCore()
+    {
         _grid.Columns.Clear();
         foreach (var box in _filterBoxes)
         {
@@ -215,15 +235,15 @@ internal sealed class ListPanel : UserControl
                 _filterBoxes.Add(null);
             }
         }
-
-        UpdateSortGlyph();
-        LayoutFilterBoxes();
     }
 
     /// <summary>Positions the "Go To" and filter boxes above the columns they belong to.</summary>
     private void LayoutFilterBoxes()
     {
-        if (_grid.Columns.Count == 0) return;
+        // Skip while columns are being rebuilt, and while hidden (e.g. a background tab):
+        // VisibleChanged lays the boxes out when the grid is shown.
+        if (_buildingColumns || !_grid.Visible || _grid.Columns.Count == 0) return;
+        if (_grid.Columns.Count != _columns.Count || _filterBoxes.Count != _columns.Count) return;
 
         _filterBar.Height = _goToBox.PreferredHeight + LogicalToDeviceUnits(8);
 

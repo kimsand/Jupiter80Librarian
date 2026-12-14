@@ -111,6 +111,21 @@ public class SvdFileTests
     }
 
     [Fact]
+    public void ResolvesPianoNamesForHighBitAcousticType()
+    {
+        var data = SampleBytes();
+        // Registration 1 solo part: raw type byte at 0x92, 7-bit packed key at 0x93
+        data[0x92] = 0xDA;
+        PackSevenBit(data, 0x93, 67, 3); // "67 4"
+
+        var reg = new SvdFile(data).Registrations[0];
+
+        Assert.Equal(SvdPartMainType.Acoustic, reg.SoloToneType.MainType);
+        Assert.Equal("Grand Piano3", reg.SoloName);
+        Assert.Null(reg.SoloTone);
+    }
+
+    [Fact]
     public void UnshiftingDecodesSevenBitStream()
     {
         var values = Enumerable.Range(0, 20).Select(i => (i * 37 + 5) & 0x7F).ToArray();
