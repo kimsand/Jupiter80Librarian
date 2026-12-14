@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Allows building the Windows app from Linux/macOS (e.g. CI) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>Jupiter80Librarian</AssemblyName>
+    <RootNamespace>Jupiter80Librarian.Win</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Product>Jupiter-80 Librarian</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Jupiter80Librarian.Core\Jupiter80Librarian.Core.csproj" />
+  </ItemGroup>
+
+</Project>
